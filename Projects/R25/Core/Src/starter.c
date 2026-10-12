@@ -62,6 +62,7 @@ void Starter_Update()
         if(starter.idle.disabletim_flag)
         {
             starter.field_state = STATE_OFF;
+            starter.duty = 0;
             BLDC_SetPWM(&starter);
 
             HAL_TIM_IC_Stop_IT(&htim3, TIM_CHANNEL_1);
@@ -85,8 +86,8 @@ void Starter_Update()
             starter.idle.disabletim_flag = 1;
             starter.field_state = STATE_1;
             starter.last_ccr = 7300;
-            starter.duty = starter.targetspeed;
-            starter.speed = 0;
+            starter.duty = STARTER_STARTUP_MINDUTY;
+            //starter.speed = 0;
             starter.speed_cnt = 0;
             starter.speed_hall_cnt = 0;
             starter.startup.cnt = 0;
@@ -101,7 +102,24 @@ void Starter_Update()
             HAL_TIMEx_PWMN_Start(starter.pwmtim, TIM_CHANNEL_3);
             BLDC_SetPWM(&starter);
             HAL_TIM_Base_Start_IT(&htim7);
-            starter.control_mode_t = ALIGN;
+            starter.startup.speed = STARTER_SPEEDUP_MINSPEED;
+            starter.startup.tmax = (STARTER_SPEEDUP_MAXSPEED - STARTER_SPEEDUP_MINSPEED) / (float)STARTER_SPEEDUP_ACCELERATION;
+            starter.startup.t = 0;
+            if(starter.intspeed > 1000)
+            {
+                HAL_TIM_IC_Start_IT(&htim3, TIM_CHANNEL_1);
+                HAL_TIM_IC_Start_IT(&htim3, TIM_CHANNEL_2);
+                HAL_TIM_IC_Start_IT(&htim4, TIM_CHANNEL_1);
+                HAL_TIM_IC_Start_IT(&htim4, TIM_CHANNEL_2);
+                HAL_TIM_IC_Start_IT(&htim3, TIM_CHANNEL_3);
+                HAL_TIM_IC_Start_IT(&htim3, TIM_CHANNEL_4);
+                starter.duty = starter.targetspeed;
+                starter.control_mode_t = CLOSELOOP;
+            }
+            else
+            {
+                starter.control_mode_t = ALIGN;
+            }
         }
         break;
 
@@ -111,7 +129,7 @@ void Starter_Update()
             starter.control_mode_t = IDLE;
         }
         starter.align.cnt++;
-        if(starter.align.cnt > 400)
+        if(starter.align.cnt > 200)
         {
             starter.align.cnt = 0;
             starter.startup.speed = STARTER_SPEEDUP_MINSPEED;
@@ -129,6 +147,10 @@ void Starter_Update()
         if(!starter.idle.run_flag || starter.targetspeed == 0)
         {
             starter.control_mode_t = IDLE;
+        }
+        if(starter.intspeed < 200 && STARTER_SPEEDUP_MINSPEED + STARTER_SPEEDUP_ACCELERATION * starter.startup.t > 600)
+        {
+            starter.startup.t = 0;
         }
         if(starter.startup.t < starter.startup.tmax)
         {
@@ -168,7 +190,7 @@ void Starter_Update()
         break;
 
     case CLOSELOOP:
-        if(!starter.idle.run_flag || starter.intspeed < 1000)
+        if(!starter.idle.run_flag || starter.targetspeed == 0 || starter.intspeed < 1000)
         {
             starter.control_mode_t = IDLE;
             starter.field_state = STATE_OFF;

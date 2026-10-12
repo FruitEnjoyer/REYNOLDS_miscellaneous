@@ -55,7 +55,7 @@ void Pump_Update()
                 HAL_TIMEx_PWMN_Stop(&htim1, TIM_CHANNEL_3);
                 pump.idle.disabletim_flag = 0;
             }
-            if(pump.idle.run_flag)
+            if(pump.idle.run_flag && pump.targetspeed >= 25)
             {
                 pump.idle.disabletim_flag = 1;
                 pump.field_state = STATE_1;
@@ -77,7 +77,7 @@ void Pump_Update()
                 HAL_TIM_IC_Start_IT(&htim2, TIM_CHANNEL_3);
                 HAL_TIM_IC_Start_IT(&htim2, TIM_CHANNEL_4);
                 __HAL_TIM_ENABLE_IT(&htim4, TIM_IT_UPDATE);
-                pump.control_mode_t = CLOSELOOP;
+                pump.control_mode_t = STARTUP;
             }
             break;
 
@@ -88,10 +88,29 @@ void Pump_Update()
             break;
 
         case STARTUP:
+            if(!pump.idle.run_flag || pump.targetspeed < 25)
+            {
+                pump.field_state = STATE_OFF;
+                BLDC_SetPWM(&pump);
+                pump.control_mode_t = IDLE;
+            }
+
+            if(pump.startup.cnt % 10 == 0)
+            {
+                pump.field_state = (pump.field_state + 1) % 6;
+                BLDC_SetPWM(&pump);
+            }
+            if(pump.startup.cnt > 100)
+            {
+                pump.startup.cnt = 0;
+                pump.control_mode_t = CLOSELOOP;
+            }
+            pump.startup.cnt += 1;
+
             break;
 
         case CLOSELOOP:
-            if(!pump.idle.run_flag)
+            if(!pump.idle.run_flag || pump.targetspeed < 25)
             {
                 pump.field_state = STATE_OFF;
                 BLDC_SetPWM(&pump);
@@ -102,11 +121,11 @@ void Pump_Update()
             //pump.filtspeed = 0.99 * pump.filtspeed + 0.01 * pump.speed;
             //pump.intspeed = (uint16_t)pump.filtspeed;
 
-            if(pump.targetspeed - pump.duty > 5)
+            if(pump.targetspeed > pump.duty + 5)
             {
                 pump.duty += 5;
             }
-            else if(pump.targetspeed - pump.duty < -5)
+            else if(pump.targetspeed + 5 < pump.duty)
             {
                 if(pump.duty > PUMP_CLOSELOOP_MINDUTY + 5) pump.duty -= 5;
                 else pump.duty = PUMP_CLOSELOOP_MINDUTY;

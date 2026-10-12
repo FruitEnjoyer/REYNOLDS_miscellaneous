@@ -112,7 +112,7 @@ void Overheating_Control_Operation(uint8_t time);
 #define N1_MAX_DY 10000
 
 #define R40 			0
-#define R500			1
+#define R25			    1
 #define R500_PRS_KBM	2
 #define R500_PRS_TRV	3
 #define R1				4

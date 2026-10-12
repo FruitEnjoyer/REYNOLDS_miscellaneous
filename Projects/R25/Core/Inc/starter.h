@@ -14,10 +14,10 @@
 #define STARTER_MAGPAIRS              2
 #define STARTER_ALIGN_DELAY           1900     // [ms]
 #define STARTER_PRESTARTUP_DELAY      0     // [ms]
-#define STARTER_SPEEDUP_ACCELERATION  700  // [rpm / sec]
+#define STARTER_SPEEDUP_ACCELERATION  600  // [rpm / sec] // 600
 #define STARTER_SPEEDUP_MINSPEED      60    // [rpm]
-#define STARTER_SPEEDUP_MAXSPEED      2200  // [rpm]
-#define STARTER_STARTUP_MINDUTY       170
+#define STARTER_SPEEDUP_MAXSPEED      2200  // [rpm] // 2200
+#define STARTER_STARTUP_MINDUTY       180 // было 180
 #define STARTER_CLOSELOOP_MINDUTY     0
 #define STARTER_ARR_INITTARGET         3000
 #define STARTER_SPEEDUP_INTER_NUM 42

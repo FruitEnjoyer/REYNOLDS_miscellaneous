@@ -9,11 +9,11 @@ extern struct RS_232 rs_232;
 
 struct RS_232
 {
-	uint8_t rx_buff[20];
-	uint8_t rx_flag;
-	uint8_t rx_frame_size;
+    uint8_t rx_buff[20];
+    uint8_t rx_flag;
+    uint8_t rx_frame_size;
 
-	uint8_t tx_flag;
+    uint8_t tx_flag;
 
     uint8_t used_flag;
     uint8_t init_flag;//выставляется при инициализации порта
@@ -40,107 +40,102 @@ struct RS_232
 
     uint8_t trv_prs1_count;//счетчик тестовой команды для пиросвечи 1
     uint8_t trv_prs2_count;//счетчик тестовой команды для пиросвечи 2
-
-
 };
 
 #pragma pack(1)
 struct TM_RS_232_UZGA
 {
-	uint8_t start_byte;					//1
-	uint8_t com_req;					//2
-	uint16_t n1;						//3,4
-	int16_t Tg;							//5,6
-	uint16_t state;						//7,8
-	uint16_t flag;						//9,10
-	uint16_t trottle;					//11,12
-	uint16_t bus_volt;					//13,14
-	uint16_t starter_pwm;				//15,16
-	uint16_t fuel_pwm;					//17,18
-	uint16_t fuel_rpm;					//19,20
-	uint16_t frame_err_counter;			//21,22
-	uint16_t counter;					//23,24
-	uint8_t ver;						//25
-	uint8_t res1;						//26
-	uint16_t checksum;				    //27,28
-	uint16_t current;				    //29,30
-	uint8_t crc;						//31
-	uint8_t stop_byte;					//32
-
+    uint8_t start_byte;					//1
+    uint8_t com_req;					//2
+    uint16_t n1;						//3,4
+    int16_t Tg;							//5,6
+    uint16_t state;						//7,8
+    uint16_t flag;						//9,10
+    uint16_t trottle;					//11,12
+    uint16_t bus_volt;					//13,14
+    uint16_t starter_pwm;				//15,16
+    uint16_t fuel_pwm;					//17,18
+    uint16_t fuel_rpm;					//19,20
+    uint16_t frame_err_counter;			//21,22
+    uint16_t counter;					//23,24
+    uint8_t ver;						//25
+    uint8_t res1;						//26
+    uint16_t checksum;				    //27,28
+    uint16_t current;				    //29,30
+    uint8_t crc;						//31
+    uint8_t stop_byte;					//32
 };
 #pragma pack(0)
 
 #pragma pack(1)
 struct TM_RS_232_TRV_1ID
 {
-	uint8_t start_byte;
-	uint8_t id;
-	uint8_t com_req;
-	uint16_t n1;
-	int16_t Tg;
-	uint16_t state;
-	uint16_t counter;
-	uint8_t crc;
-	uint8_t stop_byte;
+    uint8_t start_byte;
+    uint8_t id;
+    uint8_t com_req;
+    uint16_t n1;
+    int16_t Tg;
+    uint16_t state;
+    uint16_t counter;
+    uint8_t crc;
+    uint8_t stop_byte;
 };
 #pragma pack(0)
 
 #pragma pack(1)
 struct TM_RS_232_TRV_2ID
 {
-	uint8_t start_byte;
-	uint8_t id;
-	uint8_t com_req;
-	uint16_t flag;
-	uint16_t trottle;
-	uint16_t bus_volt;
-	uint16_t counter;
-	uint8_t crc;
-	uint8_t stop_byte;
-
+    uint8_t start_byte;
+    uint8_t id;
+    uint8_t com_req;
+    uint16_t flag;
+    uint16_t trottle;
+    uint16_t bus_volt;
+    uint16_t counter;
+    uint8_t crc;
+    uint8_t stop_byte;
 };
 #pragma pack(0)
 
 #pragma pack(1)
 struct TM_RS_232_TRV_3ID
 {
-	uint8_t start_byte;
-	uint8_t id;
-	uint8_t com_req;
-	uint16_t starter_pwm;
-	uint16_t fuel_pwm;
-	uint16_t fuel_rpm;
-	uint16_t counter;
-	uint8_t crc;
-	uint8_t stop_byte;
-
+    uint8_t start_byte;
+    uint8_t id;
+    uint8_t com_req;
+    uint16_t starter_pwm;
+    uint16_t fuel_pwm;
+    uint16_t fuel_rpm;
+    uint16_t counter;
+    uint8_t crc;
+    uint8_t stop_byte;
 };
 #pragma pack(0)
 
 #pragma pack(1)
 struct TM_RS_232_TRV_4ID
 {
-	uint8_t start_byte;
-	uint8_t id;
-	uint8_t com_req;
-	uint16_t frame_err_counter;
-	uint16_t res1;
-	uint16_t res2;
-	uint16_t counter;
-	uint8_t crc;
-	uint8_t stop_byte;
+    uint8_t start_byte;
+    uint8_t id;
+    uint8_t com_req;
+    uint16_t frame_err_counter;
+    uint16_t res1;
+    uint16_t res2;
+    uint16_t counter;
+    uint8_t crc;
+    uint8_t stop_byte;
 };
 #pragma pack(0)
 
 #pragma pack(1)
 struct TEST
 {
-	uint8_t start_byte;
-	uint8_t com;
-	uint16_t rud;
-	uint16_t counter;
-	uint8_t crc;
-	uint8_t stop_byte;
+    uint8_t start_byte;
+    uint8_t com;
+    uint16_t rud;
+    uint16_t counter;
+    uint8_t crc;
+    uint8_t stop_byte;
 };
 #pragma pack(0)
 

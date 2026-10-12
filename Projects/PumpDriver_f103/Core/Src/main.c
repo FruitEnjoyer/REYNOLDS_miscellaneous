@@ -117,6 +117,7 @@ int main(void)
   MX_TIM4_Init();
   MX_USART3_UART_Init();
   /* USER CODE BEGIN 2 */
+#if 1
   HAL_ADCEx_Calibration_Start(&hadc1);
   HAL_ADC_Start_DMA(&hadc1, (uint32_t*)&adc, 5);
   HAL_GPIO_WritePin(HEAT_EN_GPIO_Port, HEAT_EN_Pin, GPIO_PIN_SET); // Enable IR2184
@@ -127,17 +128,20 @@ int main(void)
   HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_4);
   pump.targetspeed = 0;
   pump.idle.run_flag = 1;
+#endif
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+#if 1
       ADC_Update();
       CAN_Update();
       Heat_Update();
       HeartbeatLED_Update();
       Pump_Update();
+#endif
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -276,8 +280,8 @@ static void ADC_Update()
             vcpu = 1200 * 4096 / adc[0];
             temp = (1430 - adc[1] * vcpu / 4096) * 1000 / 4300 + 25;
             vbus = adc[2] * vcpu * 11 / 4096;
-            currheat = adc[3] * vcpu * 5000 * 200 / 160000 / 4096;
-            currpump = adc[4] * vcpu * 5000 * 200 / 160000 / 4096;
+            currheat = adc[3] * vcpu * 5000 * 100 / 160000 / 4096;
+            currpump = adc[4] * vcpu * 5000 * 100 / 470000 / 4096;
             adc_flag = 0;
             HAL_ADC_Start_DMA(&hadc1, (uint32_t*)&adc, 5);
         }
@@ -308,8 +312,6 @@ void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef* hadc)
 
 void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
 {
-    int32_t new_ccr;
-
     if(htim == &htim2 && pump.control_mode_t == CLOSELOOP)
     {
         if(htim->Channel == HAL_TIM_ACTIVE_CHANNEL_1) // fallA -> riseA
@@ -359,15 +361,6 @@ void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
             {
                 pump.speed_cnt += 1;
                 __HAL_TIM_SET_COUNTER(&htim2, 0);
-                new_ccr = ((__HAL_TIM_GET_COMPARE(&htim2, TIM_CHANNEL_1) - __HAL_TIM_GET_COMPARE(&htim2, TIM_CHANNEL_2)) +
-                        (__HAL_TIM_GET_COMPARE(&htim2, TIM_CHANNEL_4) - __HAL_TIM_GET_COMPARE(&htim2, TIM_CHANNEL_3)));
-                if(new_ccr > 0)
-                {
-                    pump.last_ccr = 0.95 * pump.last_ccr + 0.05 * new_ccr / 6;
-                }
-                else{
-                    pump.last_ccr = 0.95 * pump.last_ccr - 0.05 * new_ccr / 6;
-                }
                 pump.field_state = STATE_2; // 6 -> 2
             }
         }
@@ -377,7 +370,7 @@ void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
 
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 {
-    if(htim == &htim4)
+    if(htim == &htim4 && pump.control_mode_t != IDLE)
     {
         pump.field_state = (pump.field_state + 1) % 6;
         BLDC_SetPWM(&pump);

@@ -155,7 +155,8 @@ void Pump_Update()
             BLDC_SetPWM(&pump);
             pump.control_mode_t = IDLE;
         }
-
+        pump.align.cnt = FLASH->OPTR;
+        pump.startup.cnt = FLASH->SEC1R;
         if(pump.targetspeed > pump.duty + 5)
         {
             pump.duty += 5;

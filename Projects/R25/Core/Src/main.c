@@ -130,6 +130,7 @@ struct CONFIG *p_config;
 #pragma pack(0)
 struct GET_CONFIG get_config;
 struct SET_CONFIG set_config;
+FLASH_TypeDef *myflash = FLASH;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -145,6 +146,7 @@ uint32_t Hall_filter(uint32_t rotor_speed);
 int16_t hall_ccr = 0;
 float hall_speed = 0;
 uint8_t no_capture = 1;
+uint8_t tx232[4] = {'h', 'e', 'l', 'o'};
 /* USER CODE END 0 */
 
 /**
@@ -195,18 +197,21 @@ int main(void)
   MX_TIM16_Init();
   MX_CRC_Init();
   MX_TIM20_Init();
+  MX_ADC2_Init();
   /* USER CODE BEGIN 2 */
+  pump.intspeed = myflash->PCROP1SR;
+
     HAL_UART_Abort(rs485_puart);
     HAL_UARTEx_ReceiveToIdle_DMA(rs485_puart, (uint8_t*)(rs.rs485_rx_buff), sizeof(rs.rs485_rx_buff));
     __HAL_UART_ENABLE_IT(rs485_puart, UART_IT_IDLE);
 
     p_config=&config;
 
-    //PIDController_Init(&pid_pump, 0, 800, -1, 1, 0, 800);
-    PIDController_Init(&pid_starter, 0, 1000, -1, 1, 0, 300);
-    //PIDController_Init(&pid_t_lim,0,1,0,10000,0,10000);
-    //PIDController_Init(&pid_t4_start,0,1000,-1,0,-1000,0);
-    //PIDController_Init(&pid_t4_hall_err,0,1000,-1,1,1000,2000);
+    PIDController_Init(&pid_pump, 0, 800, -1, 1, 0, 800);
+    PIDController_Init(&pid_starter, 0, 1000, -1, 1, 0, 400);
+    PIDController_Init(&pid_t_lim, 0, 1, 0, 10000, 0, 10000);
+    PIDController_Init(&pid_t4_start, 0, 1000, -1, 0, -1000, 0);
+    PIDController_Init(&pid_t4_hall_err, 0, 1000, -1, 1, 1000, 2000);
 
     mtm.crc32 = HAL_CRC_Calculate(&hcrc, (uint32_t*)0x08000000, 131072);
     mtm.crc16 = (mtm.crc32 >> 16) ^ (mtm.crc32 & 0xFF);
@@ -227,6 +232,8 @@ int main(void)
     __HAL_TIM_ENABLE_IT(&htim4, TIM_IT_CC3);
     __HAL_TIM_ENABLE_IT(&htim4, TIM_IT_CC4);
 
+    mtm.bus_volt = 12.0f;
+
     // Клапаны
     HAL_TIM_PWM_Start(&htim15, TIM_CHANNEL_1);
     HAL_TIM_PWM_Start(&htim15, TIM_CHANNEL_2);
@@ -243,6 +250,7 @@ int main(void)
   /* USER CODE BEGIN WHILE */
     while(1)
     {
+#if 1
         if(tim.flag_100Hz)
         {
             tim.flag_100Hz = 0;
@@ -257,6 +265,7 @@ int main(void)
         }
         if(tim.flag_10Hz)
         {
+            HAL_UART_Transmit(&huart1, tx232, 4, 30);
             tim.flag_10Hz = 0;
             LED1_GPIO_Port->BSRR = ((LED1_GPIO_Port->ODR & LED1_Pin) << 16u) | (~LED1_GPIO_Port->ODR & LED1_Pin);
 
@@ -268,7 +277,40 @@ int main(void)
             pump.speed = 0.5 * pump.speed + 0.5 * pump.speed_cnt / PUMP_MAGPAIRS / 6 * 1000 / 100 * 60;
             pump.intspeed = (uint32_t)pump.speed;
             pump.speed_cnt = 0;
-
+#if 0
+            if ((mtm.engine_state==OPERATION)||(mtm.engine_state==FLY_OPERATION))
+            {
+                if (mtm.t_real > config.t_oper_max)
+                {
+                    if (mtm.t_over_count > 30)
+                    {
+                        mtm.engine_flag=mtm.engine_flag|TG_HIGH;
+                    }
+                    mtm.t_over_count++;
+                }
+                else
+                {
+                    mtm.t_over_count=0;
+                    mtm.engine_flag=mtm.engine_flag&(~TG_HIGH);
+                }
+            }
+            else if(mtm.engine_state!=INITIAL_STAGE)
+            {
+                if((mtm.t_real>config.t_start_max)&&(rs.config_complate_flag))
+                {
+                    if (mtm.t_over_count>30)
+                    {
+                        mtm.engine_flag=mtm.engine_flag|CC_HOT;
+                    }
+                    mtm.t_over_count++;
+                }
+                else
+                {
+                    mtm.t_over_count=0;
+                    mtm.engine_flag=mtm.engine_flag&(~CC_HOT);
+                }
+            }
+#endif
             Regulation();
 
             if(systemvars.adc_ready_flag)
@@ -346,6 +388,7 @@ int main(void)
         }
 
         LED2_GPIO_Port->BSRR = ((LED2_GPIO_Port->ODR & LED2_Pin) << 16u) | (~LED2_GPIO_Port->ODR & LED2_Pin);
+#endif
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -431,15 +474,13 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
             BLDC_SetPWM(&pump);
         }
     }
-#if 0
+#if 1
     else if(htim == &htim4) // Starter
     {
-        if(1)//no_capture)
+        if(mtm.engine_state == START_1 || mtm.engine_state == START_2 || mtm.engine_state == START_3 || mtm.engine_state == START_4 || mtm.engine_state == START_5 || mtm.engine_state == OPERATION)
         {
-            starter.field_state = (starter.field_state + 1) % 6;
-            BLDC_SetPWM(&starter);
+            mtm.hall_err_flag = 1;
         }
-        no_capture = 1;
     }
 #endif
     if(htim == &htim16)
@@ -527,34 +568,34 @@ void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
     {
         if(htim->Channel == HAL_TIM_ACTIVE_CHANNEL_1)
         {
-            if(starter.field_state == STATE_3)
+            if(starter.field_state == STATE_3) //3
             {
                 starter.speed_cnt += 1;
-                starter.field_state = STATE_4;
+                starter.field_state = STATE_4; // 4
                 BLDC_SetPWM(&starter);
             }
         } else if(htim->Channel == HAL_TIM_ACTIVE_CHANNEL_2)
         {
-            if(starter.field_state == STATE_6)
+            if(starter.field_state == STATE_6) //6
             {
                 starter.speed_cnt += 1;
-                starter.field_state = STATE_1;
+                starter.field_state = STATE_1; //1
                 BLDC_SetPWM(&starter);
             }
         } else if(htim->Channel == HAL_TIM_ACTIVE_CHANNEL_3)
         {
-            if(starter.field_state == STATE_1)
+            if(starter.field_state == STATE_1)//1
             {
                 starter.speed_cnt += 1;
-                starter.field_state = STATE_2;
+                starter.field_state = STATE_2;//2
                 BLDC_SetPWM(&starter);
             }
         } else if(htim->Channel == HAL_TIM_ACTIVE_CHANNEL_4)
         {
-            if(starter.field_state == STATE_4)
+            if(starter.field_state == STATE_4)//4
             {
                 starter.speed_cnt += 1;
-                starter.field_state = STATE_5;
+                starter.field_state = STATE_5;//5
                 BLDC_SetPWM(&starter);
             }
         }
@@ -564,27 +605,28 @@ void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
 
         if(htim->Channel == HAL_TIM_ACTIVE_CHANNEL_1)
         {
-            if(starter.field_state == STATE_2)
+            if(starter.field_state == STATE_2)//2
             {
                 starter.speed_cnt += 1;
-                starter.field_state = STATE_3;
+                starter.field_state = STATE_3;//3
                 BLDC_SetPWM(&starter);
             }
         } else if(htim->Channel == HAL_TIM_ACTIVE_CHANNEL_2)
         {
-            if(starter.field_state == STATE_5)
+            if(starter.field_state == STATE_5)//5
             {
                 //no_capture = 0;
                 //__HAL_TIM_SET_COUNTER(&htim4, 0);
                 starter.speed_cnt += 1;
                 __HAL_TIM_SET_COUNTER(&htim3, 0);
-                starter.field_state = STATE_6;
+                starter.field_state = STATE_6;//6
                 BLDC_SetPWM(&starter);
             }
         }
     }
     if(htim == &htim4) // Always detect, not only in run mode
     {
+        __HAL_TIM_SET_COUNTER(&htim4, 0);
         if(htim->Channel == HAL_TIM_ACTIVE_CHANNEL_3) // Hall sensor
         {
             starter.speed_hall_cnt += 1;

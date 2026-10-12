@@ -46,9 +46,9 @@ void ValveStart_SetDuty(uint16_t duty)
     {
         duty = 0;
     }
-    else if(duty > 920)
+    else if(duty > 1000)
     {
-        duty = 920;
+        duty = 1000;
     }
     htim15.Instance->CCR2 = duty;
 }
@@ -59,9 +59,9 @@ void ValveMain_SetDuty(uint16_t duty)
     {
         duty = 0;
     }
-    else if(duty > 920)
+    else if(duty > 1000)
     {
-        duty = 920;
+        duty = 1000;
     }
     htim15.Instance->CCR1 = duty;
 }
@@ -73,9 +73,9 @@ void Ignition_SetDuty(uint16_t duty)
     {
         duty = 0;
     }
-    else if(duty > 90)
+    else if(duty > 160)
     {
-        duty = 90;
+        duty = 160;
     }
     htim17.Instance->CCR1 = duty;
 #else
