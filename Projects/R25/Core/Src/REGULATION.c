@@ -214,6 +214,14 @@ uint8_t Regulation()
 					  //PUMP_PWM = ZERO_POINT_PUMP;
 					  //MAIN_VALVE_OFF;
 					}
+				    if(mtm.rotor_speed > 3000)
+				    {
+				        PLUG_ON
+				    }
+				    else
+				    {
+				        PLUG_OFF
+				    }
 
 					mtm.pre_pump_counter++;
 #if 0 // Перезапуск стартера прописан в самом драйвере, будет перезапускаться до талого
@@ -305,7 +313,7 @@ uint8_t Regulation()
 						{
 							mtm.update_state_flag = 0;
 
-							PLUG_ON
+							//PLUG_ON
 							mtm.prs_state = 1;
 
 							mtm.work_count = 0;
@@ -355,12 +363,14 @@ uint8_t Regulation()
 
 						if(mtm.engine_flag & CC_HOT)//если превышение температуры падаем в слоу
 						{
+						    PLUG_OFF
 							mtm.update_state_flag = 1;
 							mtm.engine_state = SLOWDOWN;
 						}
 
 						if(mtm.engine_flag & C_CONTROL)//если отьебнула термомара
 						{
+						    PLUG_OFF
 							mtm.update_state_flag = 1;
 							mtm.engine_state = SLOWDOWN;
 						}
@@ -400,6 +410,7 @@ uint8_t Regulation()
 						  mtm.threshold_count++;
 						  if(mtm.threshold_count > 1)
 						  {
+						      PLUG_OFF
 							  mtm.update_state_flag = 1;
 							  mtm.engine_state = START_4;
 						  }
@@ -411,6 +422,7 @@ uint8_t Regulation()
 
 					  if(mtm.work_count > 600)//рестарт по зависанию 60 сек
 					  {
+					      PLUG_OFF
 						mtm.update_state_flag = 1;
 						mtm.engine_state = SLOWDOWN;
 						mtm.engine_flag = mtm.engine_flag | (FLAMEOUT);
@@ -422,6 +434,7 @@ uint8_t Regulation()
 						  mtm.flameout_work_count++;
 						  if(mtm.flameout_work_count > 30)
 						  {
+						      PLUG_OFF
 							  mtm.update_state_flag = 1;
 							  mtm.engine_state = SLOWDOWN;
 							  mtm.engine_flag = mtm.engine_flag | (FLAMEOUT);
@@ -444,11 +457,13 @@ uint8_t Regulation()
 
 					  if( (mtm.engine_flag & CC_HOT))//перегрев
 						  {
+					      PLUG_OFF
 							   mtm.update_state_flag = 1;
 							   mtm.engine_state = SLOWDOWN;
 						  }
 						if(mtm.engine_flag & C_CONTROL)//отказ термопары
 						  {
+						    PLUG_OFF
 							  mtm.update_state_flag = 1;
 							  mtm.engine_state = SLOWDOWN;
 						  }
@@ -623,7 +638,7 @@ uint8_t Regulation()
                         PUMP_PWM = 800;
                     }
 
-                    if( (mtm.engine_flag & CC_HOT))//перегрев
+                    if(mtm.engine_flag & CC_HOT)//перегрев
                     {
                       mtm.update_state_flag = 1;
                       mtm.engine_state = SLOWDOWN;
@@ -729,12 +744,10 @@ uint8_t Regulation()
 							mtm.flameout_work_count=0;
 						}
 
-						if(mtm.engine_flag&(TG_HIGH))
+						if(mtm.engine_flag & TG_HIGH)
 						{
-
-							 mtm.update_state_flag=1;
-							 mtm.engine_state=SLOWDOWN;
-
+                            mtm.update_state_flag = 1;
+                            mtm.engine_state = SLOWDOWN;
 						}
 
 						if(mtm.engine_flag&C_CONTROL)
@@ -1748,7 +1761,7 @@ uint8_t Regulation()
 					if(mtm.update_state_flag)
 					{
 						mtm.update_state_flag = 0;
-
+						PLUG_OFF
 						mtm.next_setpoint = config.n1_vent;
 
 						mtm.relevant_setpoint = 1200;
@@ -2219,7 +2232,7 @@ void Overheating_Control_Start(uint8_t time)
 	{
 		if (mtm.t_over_count>time)
 		{
-			mtm.engine_flag=mtm.engine_flag|CC_HOT;
+			mtm.engine_flag=mtm.engine_flag | CC_HOT;
 		}
 		mtm.t_over_count++;
 

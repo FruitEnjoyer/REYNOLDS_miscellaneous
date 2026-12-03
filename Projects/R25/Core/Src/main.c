@@ -277,7 +277,7 @@ int main(void)
             pump.speed = 0.5 * pump.speed + 0.5 * pump.speed_cnt / PUMP_MAGPAIRS / 6 * 1000 / 100 * 60;
             pump.intspeed = (uint32_t)pump.speed;
             pump.speed_cnt = 0;
-#if 0
+#if 1
             if ((mtm.engine_state==OPERATION)||(mtm.engine_state==FLY_OPERATION))
             {
                 if (mtm.t_real > config.t_oper_max)
@@ -300,7 +300,7 @@ int main(void)
                 {
                     if (mtm.t_over_count>30)
                     {
-                        mtm.engine_flag=mtm.engine_flag|CC_HOT;
+                        mtm.engine_flag=mtm.engine_flag | CC_HOT;
                     }
                     mtm.t_over_count++;
                 }
@@ -695,7 +695,7 @@ void Get_Speed_Starter()
 
     mtm.rotor_speed = starter.intspeed; // С драйвера
 
-    if(mtm.rotor_speed > 100000)
+    if(mtm.rotor_speed > 200000)
     {
         mtm.rotor_speed = mtm.rotor_speed_old;
     }

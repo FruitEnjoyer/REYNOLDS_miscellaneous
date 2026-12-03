@@ -152,6 +152,10 @@ void Starter_Update()
         {
             starter.startup.t = 0;
         }
+        if(starter.intspeed > STARTER_SPEEDUP_MAXSPEED / 2)
+        {
+            starter.duty = STARTER_STARTUP_MINDUTY + 10;
+        }
         if(starter.startup.t < starter.startup.tmax)
         {
             //starter.startup.speed = (STARTER_SPEEDUP_MAXSPEED - STARTER_SPEEDUP_MINSPEED) * Starter_Speedup(starter.startup.t / starter.startup.tmax) + STARTER_SPEEDUP_MINSPEED;
@@ -160,7 +164,7 @@ void Starter_Update()
             STARTER_SPEEDUP_SET_PSC(starter.startup.speed);
             starter.startup.cnt = 0;
         }
-        else if(starter.startup.cnt > 5)
+        else// if(starter.startup.cnt > 0)
         {
             starter.startup.cnt = 0;
             HAL_TIM_IC_Start_IT(&htim3, TIM_CHANNEL_1);

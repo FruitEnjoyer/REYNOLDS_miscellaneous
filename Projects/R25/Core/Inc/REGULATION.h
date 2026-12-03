@@ -132,11 +132,11 @@ void Overheating_Control_Operation(uint8_t time);
 
 
 
-#define PLUG_ON   Ignition_SetDuty(165);// TODO: HAL_GPIO_WritePin(PRS_ON_GPIO_Port,PRS_ON_Pin,GPIO_PIN_SET);
+#define PLUG_ON   Ignition_SetDuty(105);// TODO: HAL_GPIO_WritePin(PRS_ON_GPIO_Port,PRS_ON_Pin,GPIO_PIN_SET);
 #define PLUG_OFF  Ignition_SetDuty(0);// TODO: HAL_GPIO_WritePin(PRS_ON_GPIO_Port,PRS_ON_Pin,GPIO_PIN_RESET);
 
-#define GEN_ON // TODO: HAL_GPIO_WritePin(DC_ON_GPIO_Port,DC_ON_Pin,GPIO_PIN_RESET);
-#define GEN_OFF // TODO: HAL_GPIO_WritePin(DC_ON_GPIO_Port,DC_ON_Pin,GPIO_PIN_SET);
+#define GEN_ON  HAL_GPIO_WritePin(STABILIZER_GPIO_Port, STABILIZER_Pin, GPIO_PIN_RESET);
+#define GEN_OFF HAL_GPIO_WritePin(STABILIZER_GPIO_Port, STABILIZER_Pin, GPIO_PIN_SET);
 
 #define ADG_ON // TODO: HAL_GPIO_WritePin(ADG_ON_GPIO_Port,ADG_ON_Pin,GPIO_PIN_SET);
 #define ADG_OFF // TODO: HAL_GPIO_WritePin(ADG_ON_GPIO_Port,ADG_ON_Pin,GPIO_PIN_RESET);

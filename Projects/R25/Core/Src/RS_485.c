@@ -128,15 +128,15 @@ uint8_t Frame_Test()
                                     rs_service_direction.plug_pwm = ((rs.rs485_rx_buff[12] << 8) + rs.rs485_rx_buff[13]);
                                     if(rs_service_direction.plug_pwm)
                                     {
-                                        //PLUG_ON
+                                        PLUG_ON
                                         mtm.prs_state = 1;
                                     }
                                     else
                                     {
-                                        //PLUG_OFF
+                                        PLUG_OFF
                                         mtm.prs_state = 0;
                                     }
-                                    Ignition_SetDuty(rs_service_direction.plug_pwm);
+                                    //Ignition_SetDuty(rs_service_direction.plug_pwm);
                                 }
                                 if(rs_service_direction.com_check != rs.rs485_rx_buff[14])
                                 {
